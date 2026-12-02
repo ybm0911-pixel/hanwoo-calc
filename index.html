@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>한우 번식 수익 계산기</title>
+<meta name="description" content="번식우 마릿수, 1년간 태어난 송아지, 죽은 송아지 수만 넣으면 번식률, 공태 하루 손실, 우시장 판매 기준 1년 손익을 전국 평균과 비교해 줍니다.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="한우 번식 수익 계산기 — 송아지 값 꺾이면 1년 1산도 적자">
+<meta property="og:description" content="번식률과 송아지 폐사까지 넣으면 우시장 판매 기준 1년 손익과 공태 하루 손실이 나옵니다.">
+<meta property="og:image" content="https://ybm0911-pixel.github.io/hanwoo-calc/og.png">
+<meta property="og:url" content="https://ybm0911-pixel.github.io/hanwoo-calc/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 현장 컨설턴트의 계산표. 숫자 먼저, 설명은 짧게
+   IDEA: 우방 앞 번식 기록 칠판 — 암소 몇 마리, 송아지 몇 마리 두 줄만 적으면 끝
+   PICTURE: 큰 번식률 숫자와 전국 평균·목표선 위에 우리 농장 위치를 찍은 막대
+   COLOUR/TYPE: 짙은 갈색 바탕, 볏짚 노랑 강조, 흰 종이. 윤고딕(설치 시) → Gothic A1
+   LAYOUT: 머리 띠 → 두 칸 입력 | 큰 결과 → 번식률별 표 → 축종 비교 → 계산 기준 */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#16110d);--ink:light-dark(#21170f,#f3ece4);--sub:light-dark(#6d5d4f,#b9aa9b);
+ --brown:light-dark(#3b2a1e,#2a1e15);--hay:#e9b51f;--hayd:light-dark(#a67c00,#e9b51f);
+ --line:light-dark(#e6ddd2,#3a2f26);--card:light-dark(#f7f3ee,#211912);--red:light-dark(#c0391b,#ff7a5a);--ok:light-dark(#2f7d4f,#6fcf97)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "YoonGothic","Yoon Gothic","Gothic A1","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1120px;margin:0 auto}
+header.band{background:var(--brown);color:#f6efe6}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.15;margin:0 0 12px;font-weight:800;text-wrap:balance}
+h2{font-size:clamp(22px,3.2vw,30px);line-height:1.2;margin:0 0 10px;font-weight:800;text-wrap:balance}
+header p{margin:0;max-width:60ch;color:#d9cbbb}
+.calc{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:28px;align-items:start}
+@media(max-width:860px){.calc{grid-template-columns:minmax(0,1fr)}}
+.q{margin:0 0 18px}.q label{display:block;font-weight:800;font-size:18px;margin-bottom:4px}.q small{display:block;color:var(--sub);font-size:14px;margin-bottom:8px}
+.u{position:relative;display:block}
+input{width:100%;font:inherit;font-size:22px;font-weight:700;min-height:56px;padding:6px 52px 6px 14px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);text-align:right}
+input.sm{font-size:16px;font-weight:400;min-height:44px;padding-right:46px}
+.u i{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-style:normal;font-size:15px;color:var(--sub);pointer-events:none}
+input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--hay);outline-offset:2px}
+.res{background:var(--card);border-radius:14px;padding:clamp(18px,3vw,28px)}
+.big{display:flex;flex-wrap:wrap;gap:18px 34px;align-items:flex-end}
+.big b{display:block;font-size:clamp(48px,9vw,72px);line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+.big span{color:var(--sub);font-size:14px}
+.meter{margin:22px 0 6px}.mt{position:relative;height:18px;border-radius:9px;background:var(--line)}
+.mf{position:absolute;left:0;top:0;bottom:0;border-radius:9px;background:var(--hay);transition:width .35s}
+.tick{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--ink)}
+.tl{position:relative;height:38px;font-size:12px;color:var(--sub)}.tl span{position:absolute;transform:translateX(-50%);white-space:nowrap;top:6px;text-align:center;line-height:1.25}
+@media(prefers-reduced-motion:reduce){.mf{transition:none}}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 18px;margin-top:8px}
+.kv div{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.kv b{white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:520px){.kv{grid-template-columns:minmax(0,1fr)}}
+.neg{color:var(--red)}.pos{color:var(--ok)}
+.alert{margin-top:16px;padding:14px 16px;border-radius:10px;background:var(--brown);color:#f6efe6;font-size:15px;line-height:1.7}
+.alert b{color:var(--hay);font-size:19px;white-space:nowrap}
+details{margin-top:8px;border-top:1px solid var(--line);padding-top:6px}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;color:var(--hayd)}
+.adv{display:grid;gap:10px;padding:6px 0 4px}.adv .r{display:grid;grid-template-columns:minmax(0,1fr) 140px;gap:10px;align-items:center;font-size:15px}
+.adv small{display:block;color:var(--sub);font-size:13px}
+.pick{display:flex;flex-wrap:wrap;gap:8px}
+table.cost td{white-space:nowrap}table.cost td:first-child{white-space:normal;min-width:11em}
+button{font:inherit;font-size:14px;min-height:40px;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:transparent;color:inherit;cursor:pointer}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+th:first-child,td:first-child{text-align:left}th{font-size:13px;color:var(--sub);font-weight:600}
+td{font-variant-numeric:tabular-nums;white-space:nowrap}tr.me td{background:color-mix(in srgb,var(--hay) 24%,transparent);font-weight:700}tr.nat td{font-weight:700}
+.scroll{overflow-x:auto}
+.cmp{background:var(--card)}.cmp td{white-space:normal}.cmp td small{display:block;color:var(--sub);font-size:13px}
+.note{color:var(--sub);font-size:14px;margin:10px 0 0;max-width:75ch}
+ul.basis{font-size:15px;padding-left:20px;margin:6px 0}
+ol.src{font-size:14px;padding-left:20px}ol.src a,.note a{color:var(--hayd);word-break:break-all}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--sub);font-weight:400}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>암소 몇 마리에 송아지 몇 마리, 두 숫자면 됩니다</h1>
+<p>분만간격을 몰라도 괜찮습니다. 우리 농장 번식우 마릿수와 최근 1년 동안 태어난 송아지 수만 넣으면, 나머지는 같은 기준으로 계산해서 전국 평균과 비교해 드립니다.</p>
+</div></header>
+
+<section class="band"><div class="wrap calc">
+<form id="f" autocomplete="off">
+<div class="q"><label for="cows">번식우는 몇 마리인가요?</label><small>지금 수정하고 새끼 받는 암소 (초산 전 육성우는 빼고)</small><span class="u"><input id="cows" type="number" inputmode="numeric" min="1" step="1" value="50"><i>마리</i></span></div>
+<div class="q"><label for="calves">최근 1년 동안 송아지가 몇 마리 태어났나요?</label><small>죽은 송아지도 포함. 이력제 출생신고 수로 세면 정확합니다</small><span class="u"><input id="calves" type="number" inputmode="numeric" min="0" step="1" value="33"><i>마리</i></span></div>
+<div class="q"><label for="dead">그중 우시장에 내기 전에 죽은 송아지는?</label><small>모르면 비워 두세요. 전국 평균 폐사율 7.3%로 계산합니다</small><span class="u"><input id="dead" type="number" inputmode="numeric" min="0" step="1" placeholder="모름"><i>마리</i></span></div>
+<details><summary>계산 기준 바꾸기 (모르면 그대로)</summary>
+<div class="adv">
+<div class="r"><label for="price">송아지 평균 값<small>수·암 평균, 6~7개월령</small></label><span class="u"><input class="sm" id="price" type="number" inputmode="numeric" min="0" step="1"><i>만원</i></span></div>
+<div class="r"><label for="dc">번식우 1두 하루 사육비<small>근거는 맨 아래 표</small></label><span class="u"><input class="sm" id="dc" type="number" inputmode="numeric" min="0" step="100"><i>원</i></span></div>
+<div class="pick"><button type="button" data-dc="9300">통계청 전체 비용 9,300원</button><button type="button" data-dc="6600">현금 지출만 약 6,600원</button></div>
+<div class="r"><label for="goal">목표 번식률<small>상위 농가 수준</small></label><span class="u"><input class="sm" id="goal" type="number" inputmode="decimal" min="50" max="100" step="1"><i>%</i></span></div>
+<div><button type="button" id="reset">기준값으로 되돌리기</button></div>
+</div></details>
+<p class="note">예시로 50마리에 33마리가 들어가 있습니다. 넣은 숫자는 이 휴대폰에만 남습니다.</p>
+</form>
+
+<div class="res" aria-live="polite">
+<div class="big">
+<div><b id="rRate">0%</b><span>우리 농장 번식률</span></div>
+<div><b id="rCi">0</b><span>환산 분만간격(일)</span></div>
+</div>
+<div class="meter"><div class="mt"><div class="mf" id="mf"></div><div class="tick" id="tNat"></div><div class="tick" id="tGoal"></div></div>
+<div class="tl" id="tl"></div></div>
+<div class="kv">
+<div>우시장에 낼 송아지<b id="rSold"></b></div>
+<div>판매까지 육성률<b id="rSurv"></b></div>
+<div>번식우 1두 1년 손익<b id="rPer"></b></div>
+<div>농장 1년 손익<b id="rFarm"></b></div>
+<div>판매 송아지 1두 원가<b id="rUnit"></b></div>
+<div>공태 하루 손실 (1두)<b id="rDay"></b></div>
+<div>발정 한 번(21일) 놓치면<b id="rHeat"></b></div>
+<div>손익분기 번식률 (지금 값)<b id="rBe"></b></div>
+</div>
+<div class="alert" id="rAlert"></div>
+</div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2>입력하기 귀찮으면 이 표에서 찾으세요</h2>
+<p class="note" style="margin:0 0 10px">번식우 <span id="tCows">50</span>마리 농장, 송아지 폐사율 <span id="tMort">7.3</span>%, 하루 사육비 <span id="tDc">9,300</span>원으로 같은 기준을 적용했습니다. 노란 줄이 지금 입력한 우리 농장입니다.</p>
+<div class="scroll"><table id="tbl"><thead><tr><th>번식률</th><th>태어난 송아지</th><th>우시장 판매</th><th>송아지 원가</th><th>1두 손익</th><th>농장 손익</th></tr></thead><tbody></tbody></table></div>
+<p class="note">번식률을 1%만 올려도 <span id="tOne"></span>의 송아지 매출이 늘어납니다.</p>
+<h2 style="margin-top:34px">손익분기는 넘으면 되는 선이 아닙니다</h2>
+<p class="note" style="margin:0 0 10px">손익분기 번식률은 송아지 값에 따라 움직입니다. 지금은 송아지 값이 높아서 낮아 보일 뿐, 작년 평균 값이면 1년 1산을 해도 적자입니다. 하루 사육비와 폐사율은 위와 같게 두고 송아지 값만 바꿨습니다.</p>
+<table class="stack" id="ptbl"><thead><tr><th>송아지 값</th><th>손익분기</th><th>전국 65.2%</th><th>목표 90%</th><th>우리 농장</th></tr></thead><tbody></tbody></table>
+<p class="note">번식률은 송아지 값이 내려갈 때 버티는 힘입니다. 기준선을 겨우 넘는 농장은 값이 꺾이는 순간 적자로 돌아섭니다.</p>
+</div></section>
+
+<section class="band cmp"><div class="wrap">
+<h2>젖소·돼지와 같은 잣대로 놓으면</h2>
+<p class="note" style="margin:0 0 12px">어미 1두가 1년에 몇 번 새끼를 낳는지로 맞췄습니다.</p>
+<table class="stack"><thead><tr><th>구분</th><th>전국 평균</th><th>잘하는 농가</th><th>어미 1두 1년 분만</th></tr></thead>
+<tbody>
+<tr><td>돼지</td><td>모돈회전율 2.14<small>한돈팜스 2024</small></td><td>2.34<small>부경양돈농협 2025</small></td><td>2.14 → 2.34번</td></tr>
+<tr><td>젖소</td><td>분만간격 454.9일<small>유우군능력검정 2025</small></td><td>379.5일<small>2024 최우수 검정목장</small></td><td>0.80 → 0.96번</td></tr>
+<tr><td>한우</td><td>번식률 65.2%<small>통계청 2024, 가임암소 대비 송아지 생산</small></td><td></td><td>0.65번</td></tr>
+<tr class="me"><td>우리 농장</td><td id="cMe"></td><td></td><td id="cMe2"></td></tr>
+</tbody></table>
+<p class="note">젖소 분만간격은 새끼를 낳은 소만 따진 숫자이고, 한우 번식률에는 새끼를 못 낳은 소까지 들어 있습니다. 같은 잣대는 아니지만 차이를 보기에는 충분합니다.</p>
+
+<h2 style="margin-top:34px">계산 기준</h2>
+<ul class="basis">
+<li>번식률 = 1년간 태어난 송아지 ÷ 번식우. 통계청 생산비 조사와 같은 방식입니다.</li>
+<li>환산 분만간격 = 365 ÷ 번식률. 불임·장기공태 소까지 모두 넣어 평균 낸 날수라 실제 분만한 소의 분만간격보다 길게 나옵니다.</li>
+<li>송아지 평균 값 474만원: 2026년 11월 농협 한우월간리포트 기준 수송아지(6~7개월령) 555.6만원, 암송아지 392.1만원의 평균</li>
+<li>하루 사육비 9,300원: 2025년 통계청 번식우 1마리 1년 사육비 3,396,304원 ÷ 365. 농장주 품삯까지 들어간 전체 비용입니다. 근거는 바로 아래 표에 있습니다.</li>
+<li>목표 번식률 90%: 1년 1산에 가까운 상위 농가 수준으로 잡은 값입니다. 환산 분만간격 약 405일.</li>
+<li>송아지 폐사율 7.3%: 2023년 전국 평균. 죽은 송아지 수를 넣으면 우리 농장 숫자로 바뀝니다.</li>
+<li>송아지 원가는 우시장에 낸 송아지 1마리 기준입니다. 태어났다 죽은 송아지 몫까지 살아남은 송아지가 떠안습니다.</li>
+<li>손익분기 번식률은 폐사율까지 감안한 값입니다.</li>
+<li>공태 하루 손실 = 송아지 값 × 육성률 ÷ 365. 1년 1산을 하는 소가 하루에 만들어 내는 송아지 값입니다. 공태가 하루 늘면 이만큼 송아지가 뒤로 밀립니다. 사료비는 소를 키우는 한 어차피 나가므로 따로 더하지 않았습니다.</li>
+<li>혈액 임신진단(PAG): 수정 후 28일부터, 정확도 98%. 많은 시군 농업기술센터에서 무료로 해 줍니다. 초음파·직장검사는 보통 수정 후 60일 무렵입니다.</li>
+</ul>
+<h2 style="margin-top:34px">하루 사육비 근거</h2>
+<p class="note" style="margin:0 0 10px">통계청 사육비에는 실제로 나간 돈(일반비) 말고도 농장주가 일한 품삯과 자기 돈의 이자가 들어 있습니다. 그래서 체감보다 비싸게 보입니다.</p>
+<div class="scroll"><table class="cost"><thead><tr><th>구분</th><th>1마리 1년</th><th>하루</th></tr></thead><tbody>
+<tr><td>통계청 번식우 사육비 (2025년)</td><td>3,396,304원</td><td>9,305원</td></tr>
+<tr><td>└ 일반비: 사료비, 깔짚, 방역치료비, 종부료, 전기·수도, 농기계·시설 감가 등 (2022년)</td><td>2,223,525원</td><td>6,092원</td></tr>
+<tr><td>└ 자가노동비·자본용역비·토지용역비 (2022년)</td><td>895,847원</td><td>2,454원</td></tr>
+<tr><td>└ 2022년 사육비 합계</td><td>3,119,372원</td><td>8,546원</td></tr>
+<tr><td>현금 지출만 (2025년 추정): 2025년 사육비 × 2022년 일반비 비중 71.3%</td><td>약 242만원</td><td>약 6,600원</td></tr>
+</tbody></table></div>
+<ul class="basis">
+<li>자가노동비: 농장주와 가족이 일한 시간을 품삯으로 친 돈. 2025년 기준 시간당 23,995원입니다.</li>
+<li>자본용역비: 소와 시설에 묶여 있는 내 돈을 은행에 넣었으면 받았을 이자</li>
+<li>토지용역비: 내 땅을 남에게 빌려줬으면 받았을 임대료</li>
+<li>2025년 일반비 세부 금액은 아직 찾지 못해 2022년 비중으로 추정했습니다. 통계청(KOSIS) 축산물생산비 표에서 확인할 수 있습니다.</li>
+</ul>
+<details><summary>출처</summary>
+<ol class="src">
+<li>통계청(국가데이터처) 2024·2025년 축산물생산비조사 <a href="https://www.chuksannews.co.kr/news/article.html?no=271704">축산신문</a> · <a href="https://www.etoday.co.kr/news/view/2473971">이투데이</a></li>
+<li>번식우 사육비 2025년: <a href="https://www.ihanwoo.org/21650">전국한우협회 2025년 축산물생산비조사 요약</a></li>
+<li>2022년 사육비 구성(일반비·내급비): <a href="https://www.chuksannews.co.kr/mobile/article.html?no=264433">축산신문 NH하나로목장 전문가 상담실</a> · 자가노동단가 <a href="https://v.daum.net/v/20260519070025740">농민신문</a></li>
+<li>송아지 폐사율 2023년 전국 평균 <a href="https://www.nongmin.com/article/20240508500880">농민신문</a></li>
+<li>2025년 평균 송아지 산지가격 354만원(암 297만원, 수 412만원): <a href="https://www.aglook.kr/upload/eventdata/f9f1aec0d59447a88343854978bdf2bb.pdf">한국농촌경제연구원 농업전망 2026</a></li>
+<li>혈액 임신진단: <a href="https://www.dongbangilbo.co.kr/news/articleView.html?idxno=103534">강진군 번식우 조기 임신진단 서비스 (동방일보)</a></li>
+<li>송아지 가격: 농협 한우월간리포트(2026.11.10 발표) <a href="https://www.chuksannews.co.kr/news/article.html?no=274621">축산신문 2026.11.18</a></li>
+<li>한돈팜스 2024 <a href="https://pigpeople.net/news/article.html?no=17445">돼지와사람</a> · 부경양돈농협 2025 <a href="https://www.pigpeople.net/news/tag_list_all.html?tag=PSY">돼지와사람</a></li>
+<li>유우군능력검정 2025 <a href="https://m.news.nate.com/view/20260210n28776">파이낸셜뉴스</a> · 2024 최우수목장 <a href="https://www.chuksannews.co.kr/news/article.html?no=266627">축산신문</a></li>
+</ol></details>
+<p class="note" style="margin-top:22px">만든 사람: 양군아빠 (영바이오 영업본부장) · 계산 방법과 해석은 <a href="https://blog.naver.com/ybm0911">양군아빠 블로그</a>에서 설명합니다. 결과는 입력값에 따른 추정치이며 농장 경영 판단은 실제 장부로 확인하세요.</p>
+</div></section>
+
+<script>
+{
+const D={price:474,dc:9300,goal:90},NAT=65.2,MORT=7.3;
+const $=id=>document.getElementById(id);
+const won=v=>{const a=Math.abs(v/1e4),s=v<0?'−':'+';return (Math.round(a)===0?'':s)+(a>=1e4?(a/1e4).toFixed(2)+'억원':Math.round(a).toLocaleString('ko-KR')+'만원')};
+const wonP=v=>{const a=Math.abs(v/1e4);return a>=1e4?(a/1e4).toFixed(2)+'억원':Math.round(a).toLocaleString('ko-KR')+'만원'};
+const num=(id,d)=>{const t=$(id).value.trim();if(t==='')return d;const v=parseFloat(t);return isFinite(v)&&v>=0?v:d};
+function m(rate,surv,o){const yc=o.dc*365,price=o.price*1e4,sold=rate*surv;return{rate,ci:rate>0?365/rate:0,born:o.cows*rate,sold:o.cows*sold,unit:sold>0?yc/sold:0,per:sold*price-yc,farm:o.cows*(sold*price-yc)}}
+function read(){const o={cows:Math.max(1,num('cows',50)),calves:num('calves',0),price:num('price',D.price),dc:num('dc',D.dc),goal:Math.min(100,Math.max(1,num('goal',D.goal)))};
+ o.known=$('dead').value.trim()!=='';o.dead=o.known?Math.min(num('dead',0),o.calves):o.calves*MORT/100;o.mort=o.calves>0?o.dead/o.calves*100:(o.known?0:MORT);return o}
+function draw(){
+ const o=read(),rate=o.calves/o.cows,surv=1-o.mort/100,r=m(rate,surv,o),be=o.dc*365/(o.price*1e4)/Math.max(surv,0.01);
+ $('rRate').textContent=(rate*100).toFixed(1)+'%';
+ $('rCi').textContent=rate>0?Math.round(r.ci).toLocaleString('ko-KR'):'—';
+ const set=(id,v)=>{const e=$(id);e.textContent=won(v);e.className=v<0?'neg':'pos'};
+ set('rPer',r.per);set('rFarm',r.farm);
+ $('rSold').textContent=r.sold.toFixed(1)+'마리';$('rSurv').textContent=(surv*100).toFixed(1)+'%';
+ $('rUnit').textContent=r.sold>0?wonP(r.unit):'—';
+ const day=o.price*1e4*surv/365;$('rDay').textContent=Math.round(day).toLocaleString('ko-KR')+'원';$('rHeat').textContent=wonP(day*21);$('rBe').textContent=be>1?'100% 넘음':(be*100).toFixed(1)+'%';
+ const max=110,pc=v=>Math.min(v,max)/max*100;
+ $('mf').style.width=pc(rate*100)+'%';$('tNat').style.left=pc(NAT)+'%';$('tGoal').style.left=pc(o.goal)+'%';
+ $('tl').innerHTML='<span style="left:'+pc(NAT)+'%">전국<br>65.2%</span><span style="left:'+pc(o.goal)+'%">목표<br>'+o.goal+'%</span>';
+ let h;const miss=o.cows*(o.goal/100-rate);
+ if(miss>0.05)h='목표 번식률 '+o.goal+'%와 비교하면 1년에 송아지 <b>'+miss.toFixed(1)+'마리</b>를 덜 받고 있습니다. 송아지 값으로 <b>'+wonP(miss*surv*o.price*1e4)+'</b>입니다.';
+ else h='목표 번식률 '+o.goal+'%를 넘었습니다. 상위 농가 수준입니다.';
+ if(o.dead>0.05)h+='<br>'+(o.known?'':'전국 평균 폐사율로 치면 ')+'팔기 전에 죽은 송아지 '+o.dead.toFixed(1)+'마리, 송아지 값으로 <b>'+wonP(o.dead*o.price*1e4)+'</b>를 잃었습니다.';
+ h+='<br>임신감정을 수정 후 60일 초음파 대신 28일 혈액검사로 당기면, 임신 안 된 소 1마리당 공태를 32일 줄여 <b>'+wonP(o.price*1e4*surv/365*32)+'</b>를 아낍니다.';
+ {const b0=o.dc*365/(354e4)/Math.max(surv,0.01);h+='<br>작년 평균 송아지 값 354만원이었다면 우리 농장은 1두당 <b>'+won(m(rate,surv,{...o,price:354}).per)+'</b>, 손익분기는 '+(b0*100).toFixed(0)+'%입니다.';}
+ h+='<br>번식률은 전국 평균 65.2%보다 '+Math.abs(rate*100-NAT).toFixed(1)+'%p '+(rate*100>=NAT?'높습니다.':'낮습니다.');
+ if(rate>1.1)h+='<br>번식우 수보다 송아지가 많이 나왔습니다. 번식우 수에 초산 소가 빠졌는지 확인해 보세요.';
+ $('rAlert').innerHTML=h;
+ const rows=[50,55,60,NAT,70,75,80,85,90,95],mine=Math.round(rate*1000)/10;
+ if(rate>0&&!rows.some(x=>Math.abs(x-mine)<0.05))rows.push(mine);rows.sort((a,b)=>a-b);
+ $('tCows').textContent=o.cows.toLocaleString('ko-KR');$('tMort').textContent=o.mort.toFixed(1);$('tDc').textContent=o.dc.toLocaleString('ko-KR');
+ $('tbl').tBodies[0].innerHTML=rows.map(p=>{const x=m(p/100,surv,o),me=Math.abs(p-mine)<0.05&&rate>0,nat=p===NAT;
+  return'<tr class="'+(me?'me':nat?'nat':'')+'"><td>'+p+'%'+(me?' 우리':nat?' 전국':'')+'</td><td>'+x.born.toFixed(1)+'마리</td><td>'+x.sold.toFixed(1)+'마리</td><td>'+wonP(x.unit)+'</td><td class="'+(x.per<0?'neg':'pos')+'">'+won(x.per)+'</td><td class="'+(x.farm<0?'neg':'pos')+'">'+won(x.farm)+'</td></tr>'}).join('');
+ $('tOne').textContent='번식우 '+o.cows.toLocaleString('ko-KR')+'마리 농장은 1년에 '+wonP(o.cows*0.01*surv*o.price*1e4);
+ const PR=[[354,'354만원 (2025년 평균)'],[400,'400만원'],[474,'474만원 (2026년 11월)'],[520,'520만원']];
+ $('ptbl').tBodies[0].innerHTML=PR.map(([pp,lab])=>{const q={...o,price:pp},b2=o.dc*365/(pp*1e4)/Math.max(surv,0.01),c=v=>'<td class="'+(v<0?'neg':'pos')+'">'+won(v)+'</td>';return'<tr'+(pp===474?' class="nat"':'')+'><td>'+lab+'</td><td>'+(b2>1?(b2*100).toFixed(0)+'% (1년 1산도 적자)':(b2*100).toFixed(0)+'%')+'</td>'+c(m(NAT/100,surv,q).per)+c(m(0.9,surv,q).per)+c(m(rate,surv,q).per)+'</tr>'}).join('');
+ $('cMe').textContent='번식률 '+(rate*100).toFixed(1)+'%';$('cMe2').textContent=rate.toFixed(2)+'번';
+ try{localStorage.setItem('hwbreed4',JSON.stringify({cows:$('cows').value,calves:$('calves').value,dead:$('dead').value,price:$('price').value,dc:$('dc').value,goal:$('goal').value}))}catch(e){}
+}
+function fillDefaults(){$('price').value=D.price;$('dc').value=D.dc;$('goal').value=D.goal}
+fillDefaults();
+try{const s=JSON.parse(localStorage.getItem('hwbreed4')||'null');if(s)for(const k in s)if($(k))$(k).value=s[k]}catch(e){}
+$('f').addEventListener('input',draw);$('f').addEventListener('submit',e=>e.preventDefault());
+$('reset').addEventListener('click',()=>{fillDefaults();draw()});
+document.querySelectorAll('.pick button').forEach(b=>b.addEventListener('click',()=>{$('dc').value=b.dataset.dc;draw()}));
+draw();
+}
+</script>
+</body>
+</html>
