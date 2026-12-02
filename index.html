@@ -6,7 +6,7 @@
 <title>한우 번식 수익 계산기</title>
 <meta name="description" content="번식우 마릿수, 1년간 태어난 송아지, 죽은 송아지 수만 넣으면 번식률, 공태 하루 손실, 우시장 판매 기준 1년 손익을 전국 평균과 비교해 줍니다.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="한우 번식 수익 계산기 — 송아지 값 꺾이면 1년 1산도 적자">
+<meta property="og:title" content="한우 번식 수익 계산기 — 송아지 값 덕분에 버티는 해, 번식률이 내년을 정합니다">
 <meta property="og:description" content="번식률과 송아지 폐사까지 넣으면 우시장 판매 기준 1년 손익과 공태 하루 손실이 나옵니다.">
 <meta property="og:image" content="https://ybm0911-pixel.github.io/hanwoo-calc/og.png">
 <meta property="og:url" content="https://ybm0911-pixel.github.io/hanwoo-calc/">
@@ -124,9 +124,9 @@ ol.src{font-size:14px;padding-left:20px}ol.src a,.note a{color:var(--hayd);word-
 <div class="scroll"><table id="tbl"><thead><tr><th>번식률</th><th>태어난 송아지</th><th>우시장 판매</th><th>송아지 원가</th><th>1두 손익</th><th>농장 손익</th></tr></thead><tbody></tbody></table></div>
 <p class="note">번식률을 1%만 올려도 <span id="tOne"></span>의 송아지 매출이 늘어납니다.</p>
 <h2 style="margin-top:34px">손익분기는 넘으면 되는 선이 아닙니다</h2>
-<p class="note" style="margin:0 0 10px">손익분기 번식률은 송아지 값에 따라 움직입니다. 지금은 송아지 값이 높아서 낮아 보일 뿐, 작년 평균 값이면 1년 1산을 해도 적자입니다. 하루 사육비와 폐사율은 위와 같게 두고 송아지 값만 바꿨습니다.</p>
+<p class="note" style="margin:0 0 10px">손익분기 번식률은 송아지 값에 따라 움직입니다. 지금은 송아지 값이 받쳐 줘서 기준선이 낮아 보이는 겁니다. 작년 평균 값이었다면 1년 1산 가까이 해야 본전이었습니다. 하루 사육비와 폐사율은 위와 같게 두고 송아지 값만 바꿨습니다.</p>
 <table class="stack" id="ptbl"><thead><tr><th>송아지 값</th><th>손익분기</th><th>전국 65.2%</th><th>목표 90%</th><th>우리 농장</th></tr></thead><tbody></tbody></table>
-<p class="note">번식률은 송아지 값이 내려갈 때 버티는 힘입니다. 기준선을 겨우 넘는 농장은 값이 꺾이는 순간 적자로 돌아섭니다.</p>
+<p class="note">번식률은 송아지 값이 내려갈 때 버티는 힘입니다. 송아지 값이 좋은 지금이 번식률을 올려 둘 때입니다.</p>
 </div></section>
 
 <section class="band cmp"><div class="wrap">
@@ -222,7 +222,7 @@ function draw(){
   return'<tr class="'+(me?'me':nat?'nat':'')+'"><td>'+p+'%'+(me?' 우리':nat?' 전국':'')+'</td><td>'+x.born.toFixed(1)+'마리</td><td>'+x.sold.toFixed(1)+'마리</td><td>'+wonP(x.unit)+'</td><td class="'+(x.per<0?'neg':'pos')+'">'+won(x.per)+'</td><td class="'+(x.farm<0?'neg':'pos')+'">'+won(x.farm)+'</td></tr>'}).join('');
  $('tOne').textContent='번식우 '+o.cows.toLocaleString('ko-KR')+'마리 농장은 1년에 '+wonP(o.cows*0.01*surv*o.price*1e4);
  const PR=[[354,'354만원 (2025년 평균)'],[400,'400만원'],[474,'474만원 (2026년 11월)'],[520,'520만원']];
- $('ptbl').tBodies[0].innerHTML=PR.map(([pp,lab])=>{const q={...o,price:pp},b2=o.dc*365/(pp*1e4)/Math.max(surv,0.01),c=v=>'<td class="'+(v<0?'neg':'pos')+'">'+won(v)+'</td>';return'<tr'+(pp===474?' class="nat"':'')+'><td>'+lab+'</td><td>'+(b2>1?(b2*100).toFixed(0)+'% (1년 1산도 적자)':(b2*100).toFixed(0)+'%')+'</td>'+c(m(NAT/100,surv,q).per)+c(m(0.9,surv,q).per)+c(m(rate,surv,q).per)+'</tr>'}).join('');
+ $('ptbl').tBodies[0].innerHTML=PR.map(([pp,lab])=>{const q={...o,price:pp},b2=o.dc*365/(pp*1e4)/Math.max(surv,0.01),c=v=>'<td class="'+(v<0?'neg':'pos')+'">'+won(v)+'</td>';return'<tr'+(pp===474?' class="nat"':'')+'><td>'+lab+'</td><td>'+(b2>1?(b2*100).toFixed(0)+'% (1년 1산으로도 빠듯)':(b2*100).toFixed(0)+'%')+'</td>'+c(m(NAT/100,surv,q).per)+c(m(0.9,surv,q).per)+c(m(rate,surv,q).per)+'</tr>'}).join('');
  $('cMe').textContent='번식률 '+(rate*100).toFixed(1)+'%';$('cMe2').textContent=rate.toFixed(2)+'번';
  try{localStorage.setItem('hwbreed4',JSON.stringify({cows:$('cows').value,calves:$('calves').value,dead:$('dead').value,price:$('price').value,dc:$('dc').value,goal:$('goal').value}))}catch(e){}
 }
